@@ -1,8 +1,8 @@
 from sqlalchemy import RowMapping
 
 from app.application.channels.dto import ChannelAboutInfo, DetailedChannel
-from app.core.configs import settings
 from app.domain.channels.enums import ChannelDeletionStatusEnum
+from app.utils.builders import build_public_bucket_url
 
 
 def convert_row_to_channel_about_info_dto(row: RowMapping) -> ChannelAboutInfo:
@@ -32,7 +32,5 @@ def convert_row_to_channel_detailed_dto(row: RowMapping) -> DetailedChannel:
         is_active=row.is_active,
         deletion_status=ChannelDeletionStatusEnum(row.deletion_status),
         deleted_at=row.deleted_at,
-        channel_avatar_url=f'{settings.s3_public_bucket_url}/{row.channel_avatar_key}'
-        if row.channel_avatar_key is not None
-        else None,
+        channel_avatar_url=build_public_bucket_url(key=row.channel_avatar_key),
     )

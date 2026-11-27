@@ -7,7 +7,7 @@ class S3Settings(BaseSettings):
     s3_endpoint: str = '123'
 
     s3_public_bucket_name: str = '123'
-    s3_public_bucket_url: str = '123'
+    s3_public_bucket_url: str = 'https://example.com/'
     s3_private_bucket_name: str = '123'
 
     s3_channel_avatars_key_prefix: str = 'channel_avatars'

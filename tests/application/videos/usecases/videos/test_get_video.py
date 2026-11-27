@@ -12,6 +12,7 @@ from app.core.configs import settings
 from app.domain.channels.exceptions import ChannelNotActiveError, ChannelNotFoundByIdError
 from app.domain.videos.enums import VideoPrivacyStatusEnum, VideoUploadStatusEnum
 from app.domain.videos.exceptions import VideoAccessForbiddenError, VideoNotFoundError
+from app.utils.builders import build_public_bucket_url
 from app.utils.videos import generate_video_id
 from tests.factories.models.channels import ChannelORMFactory
 from tests.factories.models.files import FileORMFactory
@@ -130,7 +131,7 @@ async def test_get_video_returns_correct_dto_with_video_thumbnail_url(
         assert result.is_reported == video.is_reported
         assert result.created_at == video.created_at
         assert result.views_count == video.views_count
-        assert result.video_thumbnail_url == f'{settings.s3_public_bucket_url}/{thumbnail_file.key}'
+        assert result.video_thumbnail_url == build_public_bucket_url(key=thumbnail_file.key)
         assert result.channel_id == channel.id
         assert result.channel_name == channel.name
         assert result.channel_slug == channel.slug

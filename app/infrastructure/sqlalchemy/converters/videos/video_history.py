@@ -1,8 +1,8 @@
 from sqlalchemy import RowMapping
 
 from app.application.videos.dto import PreviewVideoHistory
-from app.core.configs import settings
 from app.domain.videos.enums import VideoPrivacyStatusEnum
+from app.utils.builders import build_public_bucket_url
 
 
 def convert_row_to_preview_video_history_dto(row: RowMapping) -> PreviewVideoHistory:
@@ -15,7 +15,5 @@ def convert_row_to_preview_video_history_dto(row: RowMapping) -> PreviewVideoHis
         watched_at=row.watched_at,
         channel_name=row.channel_name,
         channel_slug=row.channel_slug,
-        video_thumbnail_url=f'{settings.s3_public_bucket_url}/{row.video_thumbnail_key}'
-        if row.video_thumbnail_key
-        else None,
+        video_thumbnail_url=build_public_bucket_url(key=row.video_thumbnail_key),
     )

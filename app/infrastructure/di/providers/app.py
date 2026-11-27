@@ -1,7 +1,7 @@
 from collections.abc import AsyncGenerator
 
 from dishka import Provider, Scope, provide
-from httpx import AsyncClient
+from httpx2 import AsyncClient
 from types_aiobotocore_s3.client import S3Client
 
 from app.application.common.interfaces.email import IEmailProvider, IEmailService
@@ -13,8 +13,8 @@ from app.infrastructure.email.client import FastMailClient
 from app.infrastructure.email.provider import FastMailProvider
 from app.infrastructure.email.service import EmailService
 from app.infrastructure.files.file_type_detector import FileTypeDetector
-from app.infrastructure.http.client import HttpxClient
-from app.infrastructure.http.config import get_httpx_client
+from app.infrastructure.http.client import Httpx2Client
+from app.infrastructure.http.config import get_httpx2_client
 from app.infrastructure.s3.config import get_s3_client
 from app.infrastructure.s3.provider import BotoS3Provider
 from app.infrastructure.s3.service import S3Service
@@ -23,8 +23,8 @@ from app.infrastructure.security.password_hasher import PwdlibPasswordHasher
 
 class AppProvider(Provider):
     @provide(scope=Scope.APP)
-    async def provide_httpx_async_client(self) -> AsyncGenerator[AsyncClient]:
-        async with get_httpx_client() as client:
+    async def provide_httpx2_async_client(self) -> AsyncGenerator[AsyncClient]:
+        async with get_httpx2_client() as client:
             yield client
 
     @provide(scope=Scope.APP)
@@ -32,7 +32,7 @@ class AppProvider(Provider):
         async with get_s3_client() as s3_client:
             yield s3_client
 
-    http_client = provide(HttpxClient, scope=Scope.REQUEST, provides=IHttpClient)
+    http_client = provide(Httpx2Client, scope=Scope.REQUEST, provides=IHttpClient)
     file_type_detector = provide(FileTypeDetector, scope=Scope.REQUEST, provides=IFileTypeDetector)
     s3_provider = provide(BotoS3Provider, scope=Scope.REQUEST, provides=IS3Provider)
     s3_service = provide(S3Service, scope=Scope.REQUEST, provides=IS3Service)

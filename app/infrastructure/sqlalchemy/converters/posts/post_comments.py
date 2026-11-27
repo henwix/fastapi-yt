@@ -1,7 +1,7 @@
 from sqlalchemy import RowMapping
 
 from app.application.posts.dto import DetailedPostComment
-from app.core.configs import settings
+from app.utils.builders import build_public_bucket_url
 
 
 def convert_row_to_detailed_post_comment_dto(row: RowMapping) -> DetailedPostComment:
@@ -13,7 +13,5 @@ def convert_row_to_detailed_post_comment_dto(row: RowMapping) -> DetailedPostCom
         reply_comment_id=row.reply_comment_id,
         created_at=row.created_at,
         channel_slug=row.channel_slug,
-        channel_avatar_url=f'{settings.s3_public_bucket_url}/{row.channel_avatar_key}'
-        if row.channel_avatar_key
-        else None,
+        channel_avatar_url=build_public_bucket_url(key=row.channel_avatar_key),
     )

@@ -1,15 +1,15 @@
 from dataclasses import dataclass
 from typing import Any
 
-import httpx
+import httpx2
 
 from app.application.common.interfaces.http_client import IHttpClient
 from app.domain.common.exceptions.http import HttpRequestError, HttpResponseError
 
 
 @dataclass
-class HttpxClient(IHttpClient):
-    _httpx_client: httpx.AsyncClient
+class Httpx2Client(IHttpClient):
+    _httpx2_client: httpx2.AsyncClient
 
     async def _request(
         self,
@@ -20,7 +20,7 @@ class HttpxClient(IHttpClient):
         headers: dict | None = None,
     ) -> Any:
         try:
-            response = await self._httpx_client.request(
+            response = await self._httpx2_client.request(
                 method=method,
                 url=url,
                 params=params,
@@ -29,9 +29,9 @@ class HttpxClient(IHttpClient):
             )
             response.raise_for_status()
             return response.json()
-        except httpx.RequestError as e:
+        except httpx2.RequestError as e:
             raise HttpRequestError(url=url, method=method, error_detail=str(e)) from e
-        except httpx.HTTPStatusError as e:
+        except httpx2.HTTPStatusError as e:
             response = e.response
             raise HttpResponseError(
                 url=url,

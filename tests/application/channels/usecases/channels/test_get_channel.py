@@ -9,6 +9,7 @@ from app.application.channels.usecases import GetChannelUseCase
 from app.core.configs import settings
 from app.domain.channels.enums import ChannelDeletionStatusEnum
 from app.domain.channels.exceptions import ChannelNotFoundByIdError
+from app.utils.builders import build_public_bucket_url
 from tests.factories.models.channels import ChannelORMFactory
 from tests.factories.models.files import FileORMFactory
 from tests.factories.queries.channels import GetChannelQueryFactory
@@ -59,7 +60,7 @@ async def test_get_channel_returns_correct_channel_dto(
         assert retrieved_channel.created_at == db_channel.created_at
         assert retrieved_channel.updated_at == db_channel.updated_at
         if has_avatar:
-            assert retrieved_channel.channel_avatar_url == f'{settings.s3_public_bucket_url}/{avatar_file.key}'
+            assert retrieved_channel.channel_avatar_url == build_public_bucket_url(key=avatar_file.key)
         else:
             assert retrieved_channel.channel_avatar_url is None
         if is_deleted:

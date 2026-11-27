@@ -17,7 +17,6 @@ dependencies = [
     "alembic (>=1.18.4,<2.0.0)",
     "pwdlib[argon2] (>=0.3.0,<0.4.0)",
     "pyjwt (>=2.13.0,<3.0.0)",
-    "httpx (>=0.28.1,<0.29.0)",
     "sqlalchemy (>=2.0.50,<3.0.0)",
     "pydantic[email] (>=2.13.4,<3.0.0)",
     "dishka (>=1.10.1,<2.0.0)",
@@ -30,6 +29,7 @@ dependencies = [
     "fastapi-mail (>=1.6.5,<2.0.0)",
     "python-slugify (>=8.0.4,<9.0.0)",
     "python-magic (>=0.4.27,<0.5.0)",
+    "httpx2>=2.16.2",
 ]
 
 [dependency-groups]

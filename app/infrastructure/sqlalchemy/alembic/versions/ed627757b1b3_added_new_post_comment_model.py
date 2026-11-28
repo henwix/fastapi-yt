@@ -37,6 +37,7 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(
             ['reply_comment_id'],
             ['post_comments.id'],
+            name='post_comments_reply_comment_id_fkey',
         ),
         sa.PrimaryKeyConstraint('id'),
     )

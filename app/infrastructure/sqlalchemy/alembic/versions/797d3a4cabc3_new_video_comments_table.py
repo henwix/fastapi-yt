@@ -37,6 +37,7 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(
             ['reply_comment_id'],
             ['video_comments.id'],
+            name='video_comments_reply_comment_id_fkey',
         ),
         sa.ForeignKeyConstraint(['video_id'], ['videos.id'], ondelete='CASCADE'),
         sa.PrimaryKeyConstraint('id'),

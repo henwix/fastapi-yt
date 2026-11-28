@@ -21,7 +21,7 @@ FROM base AS builder
 COPY pyproject.toml uv.lock ./
 
 RUN pip install --no-cache-dir "uv==$UV_VERSION" && \
-    uv sync --frozen --no-dev --no-install-project
+    uv sync --locked --no-dev --no-install-project
 
 
 FROM base AS runner
@@ -30,7 +30,7 @@ RUN apk add --no-cache "libmagic==$LIBMAGIC_VERSION" && \
     adduser --disabled-password $USER
 
 COPY --from=builder $VIRTUAL_ENV $VIRTUAL_ENV
-COPY --chown=$USER:$USER . .
+COPY --chown=$USER:$USER ./app ./app
 
 USER $USER
 

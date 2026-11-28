@@ -2,8 +2,7 @@ x-base-backend:
   &base-backend
   image: fastapi-yt-backend-dev
   volumes:
-    - ..:/src/
-    - backend_venv:/src/.venv
+    - ../app:/src/app
   env_file:
     - ../.env
 
@@ -39,7 +38,3 @@ services:
     depends_on:
       redis:
         condition: service_healthy
-
-volumes:
-  backend_venv:
-    name: fastapi_yt_backend_venv

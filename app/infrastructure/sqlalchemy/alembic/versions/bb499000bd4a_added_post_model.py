@@ -27,7 +27,7 @@ def upgrade() -> None:
         sa.Column('text', sa.Text(), nullable=False),
         sa.Column('id', sa.Uuid(), nullable=False),
         sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
-        sa.ForeignKeyConstraint(['author_id'], ['channels.id'], ondelete='CASCADE'),
+        sa.ForeignKeyConstraint(['author_id'], ['channels.id'], name='posts_author_id_fkey', ondelete='CASCADE'),
         sa.PrimaryKeyConstraint('id'),
     )
     op.create_index(op.f('ix_posts_author_id'), 'posts', ['author_id'], unique=False)

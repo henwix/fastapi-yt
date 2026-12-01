@@ -7,4 +7,5 @@ class GeneralSettings(BaseSettings):
     debug: bool = True
     logging_level: str = 'DEBUG'
     cors_allowed_origins: list[str] = []
+    cors_exposed_headers: list[str] = []
     frontend_origin: HttpUrl = HttpUrl('http://localhost/')

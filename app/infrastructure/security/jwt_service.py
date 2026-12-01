@@ -15,6 +15,8 @@ class JWTService(IJWTService):
         self._ALGORITHM: str = settings.jwt_algorithm
         self._ACCESS_SECRET: str = settings.jwt_access_secret_key
         self._REFRESH_SECRET: str = settings.jwt_refresh_secret_key
+        self._ISSUER: str = settings.jwt_issuer
+        self._AUDIENCE: str = settings.jwt_audience
         self._ACCESS_EXP_MINUTES: int = settings.jwt_access_exp_minutes
         self._REFRESH_EXP_DAYS: int = settings.jwt_refresh_exp_days
         self._ACCESS_TOKEN_TYPE: str = 'access'
@@ -30,6 +32,8 @@ class JWTService(IJWTService):
             'sub': sub,
             'token_type': token_type,
             'exp': get_current_utc_datetime() + exp,
+            'iss': self._ISSUER,
+            'aud': self._AUDIENCE,
         }
         if jti is not None:
             payload['jti'] = jti
@@ -42,6 +46,8 @@ class JWTService(IJWTService):
                 jwt=token,
                 key=key,
                 algorithms=[self._ALGORITHM],
+                issuer=self._ISSUER,
+                audience=self._AUDIENCE,
                 options={'require': required_claims},
             )
             payload_jti = payload.get('jti')
@@ -56,6 +62,12 @@ class JWTService(IJWTService):
 
         except jwt.InvalidSignatureError as e:
             raise JWTTokenInvalidError(error_detail='invalid_signature') from e
+
+        except jwt.InvalidIssuerError as e:
+            raise JWTTokenInvalidError(error_detail='invalid_issuer') from e
+
+        except jwt.InvalidAudienceError as e:
+            raise JWTTokenInvalidError(error_detail='invalid_audience') from e
 
         except jwt.MissingRequiredClaimError as e:
             raise JWTTokenInvalidError(error_detail='missing_required_claim') from e

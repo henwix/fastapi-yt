@@ -3,12 +3,14 @@ from contextlib import asynccontextmanager
 from dishka.integrations.fastapi import setup_dishka
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.core.configs import settings
 from app.infrastructure.di.container import get_container
 from app.infrastructure.logging.config import configure_logging
 from app.infrastructure.taskiq.broker import get_broker
 from app.presentation.api.exceptions.exception_handler import ExceptionHandler
+from app.presentation.api.middlewares import request_id_middleware
 from app.presentation.api.responses.msgspec import MsgSpecJSONResponse
 from app.presentation.api.v1.handlers import v1_router
 
@@ -29,7 +31,9 @@ def setup_middlewares(app: FastAPI) -> None:
         allow_credentials=True,
         allow_methods=['*'],
         allow_headers=['*'],
+        expose_headers=settings.cors_exposed_headers,
     )
+    app.add_middleware(BaseHTTPMiddleware, dispatch=request_id_middleware)
 
 
 def setup_exception_handler(app: FastAPI) -> None:

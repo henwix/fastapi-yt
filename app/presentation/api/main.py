@@ -11,7 +11,6 @@ from app.infrastructure.logging.config import configure_logging
 from app.infrastructure.taskiq.broker import get_broker
 from app.presentation.api.exceptions.exception_handler import ExceptionHandler
 from app.presentation.api.middlewares import request_id_middleware
-from app.presentation.api.responses.msgspec import MsgSpecJSONResponse
 from app.presentation.api.v1.handlers import v1_router
 
 
@@ -60,7 +59,6 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,
         lifespan=lifespan,
-        default_response_class=MsgSpecJSONResponse,
     )
 
     setup_di(app=app)

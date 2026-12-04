@@ -5,7 +5,7 @@ import pytest_asyncio
 from dishka import AsyncContainer, Scope, make_async_container, provide
 from pydantic import HttpUrl
 from redis.asyncio import Redis
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from testcontainers.postgres import PostgresContainer
 from testcontainers.redis import RedisContainer
 
@@ -23,7 +23,7 @@ from app.infrastructure.di.providers import (
     UseCasesProvider,
 )
 from app.infrastructure.redis.client import get_redis_client
-from app.infrastructure.sqlalchemy.config import create_engine, create_session_factory
+from app.infrastructure.sqlalchemy.config import create_engine
 from app.infrastructure.sqlalchemy.models import *  # noqa F403
 from app.infrastructure.sqlalchemy.models import BaseORM
 from tests.mocks.file_type_detector import MockFileTypeDetector
@@ -67,30 +67,19 @@ async def setup_db(postgres_url: str):
     async with engine.begin() as conn:
         await conn.run_sync(BaseORM.metadata.drop_all)
         await conn.run_sync(BaseORM.metadata.create_all)
-    yield
     await engine.dispose()
 
 
 @pytest.fixture(scope='session')
 def mock_database_dishka_provider(postgres_url: str, redis_url: str) -> DatabaseProvider:
     class MockDatabaseProvider(DatabaseProvider):
-        @provide(scope=Scope.APP, provides=AsyncEngine, override=True)
+        @provide(scope=Scope.APP, override=True)
         async def engine(self) -> AsyncGenerator[AsyncEngine]:
             engine = create_engine(db_url=postgres_url, echo=False, echo_pool=False)
             yield engine
             await engine.dispose()
 
-        @provide(scope=Scope.APP, provides=async_sessionmaker, override=True)
-        def session_factory(self, engine: AsyncEngine) -> async_sessionmaker:
-            return create_session_factory(engine=engine)
-
-        @provide(scope=Scope.REQUEST, provides=AsyncSession, override=True)
-        async def provide_async_session(self, session_factory: async_sessionmaker) -> AsyncGenerator[AsyncSession]:
-            session = session_factory()
-            yield session
-            await session.close()
-
-        @provide(scope=Scope.APP)
+        @provide(scope=Scope.APP, override=True)
         async def provide_redis_client(self) -> AsyncGenerator[Redis]:
             redis = get_redis_client(redis_url=redis_url)
             yield redis

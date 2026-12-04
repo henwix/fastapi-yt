@@ -9,7 +9,7 @@ from app.infrastructure.oauth.service import OAuthServiceFactory
 class OAuthProvider(Provider):
     scope = Scope.REQUEST
 
-    @provide(provides=IOAuthProviderFactory)
+    @provide
     def provide_oauth_provider_factory(
         self,
         github_provider: GitHubOAuthProvider,

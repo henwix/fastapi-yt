@@ -12,17 +12,17 @@ from app.infrastructure.sqlalchemy.transaction_manager import SQLAlchemyTransact
 
 
 class DatabaseProvider(Provider):
-    @provide(scope=Scope.APP, provides=AsyncEngine)
+    @provide(scope=Scope.APP)
     async def engine(self) -> AsyncGenerator[AsyncEngine]:
         engine = create_engine()
         yield engine
         await engine.dispose()
 
-    @provide(scope=Scope.APP, provides=async_sessionmaker[AsyncSession])
+    @provide(scope=Scope.APP)
     def session_factory(self, engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
         return create_session_factory(engine=engine)
 
-    @provide(scope=Scope.REQUEST, provides=AsyncSession)
+    @provide(scope=Scope.REQUEST)
     async def provide_async_session(
         self, session_factory: async_sessionmaker[AsyncSession]
     ) -> AsyncGenerator[AsyncSession]:

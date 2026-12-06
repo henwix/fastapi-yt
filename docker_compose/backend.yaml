@@ -17,6 +17,8 @@ services:
     ports:
       - "${FASTAPI_PORT}:8000"
     command: "uvicorn --factory app.presentation.api.main:create_app --host 0.0.0.0 --port 8000 --reload --use-colors"
+    networks:
+      - backend
     depends_on:
       redis:
         condition: service_healthy
@@ -27,6 +29,8 @@ services:
     <<: *base-backend
     container_name: fastapi-yt-taskiq-dev
     command: taskiq worker app.infrastructure.taskiq.setup:broker app.infrastructure.taskiq.tasks --reload --no-configure-logging
+    networks:
+      - backend
     depends_on:
       redis:
         condition: service_healthy
@@ -35,6 +39,12 @@ services:
     <<: *base-backend
     container_name: fastapi-yt-taskiq-scheduler-dev
     command: taskiq scheduler app.infrastructure.taskiq.setup:scheduler
+    networks:
+      - backend
     depends_on:
       redis:
         condition: service_healthy
+
+networks:
+  backend:
+    name: backend

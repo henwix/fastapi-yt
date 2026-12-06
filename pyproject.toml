@@ -30,6 +30,9 @@ dependencies = [
     "python-slugify (>=8.0.4,<9.0.0)",
     "python-magic (>=0.4.27,<0.5.0)",
     "httpx2>=2.16.2",
+    "opentelemetry-sdk>=1.46.1",
+    "opentelemetry-exporter-otlp-proto-grpc>=1.46.1",
+    "opentelemetry-instrumentation-fastapi>=0.67b1",
 ]
 
 [dependency-groups]

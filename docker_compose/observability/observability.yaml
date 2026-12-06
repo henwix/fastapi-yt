@@ -1,0 +1,57 @@
+services:
+  tempo:
+    image: grafana/tempo:3.1.1
+    container_name: fastapi-yt-tempo-dev
+    restart: unless-stopped
+    networks:
+      - backend
+    command:
+      - "-target=all"
+      - "-config.file=/etc/tempo/tempo.yaml"
+    volumes:
+      - ./tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
+      - fastapi-yt.tempo.data:/var/tempo
+    ports:
+      - "3200:3200"
+  alloy:
+    image: grafana/alloy:v1.22.0
+    restart: unless-stopped
+    ports:
+      - "12345:12345"
+    container_name: fastapi-yt-alloy-dev
+    networks:
+      - backend
+    depends_on:
+      - tempo
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - fastapi-yt.alloy.data:/var/lib/alloy/data
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+  grafana:
+    image: grafana/grafana:latest
+    container_name: fastapi-yt-grafana-dev
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - fastapi-yt.grafana.data:/var/lib/grafana
+    networks:
+      - backend
+    depends_on:
+      - tempo
+
+volumes:
+  fastapi-yt.alloy.data:
+    name: fastapi-yt.alloy.data
+  fastapi-yt.tempo.data:
+    name: fastapi-yt.tempo.data
+  fastapi-yt.grafana.data:
+    name: fastapi-yt.grafana.data
+
+networks:
+  backend:
+    name: backend

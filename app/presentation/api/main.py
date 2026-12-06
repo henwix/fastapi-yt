@@ -8,6 +8,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from app.core.configs import settings
 from app.infrastructure.di.container import get_container
 from app.infrastructure.logging.config import configure_logging
+from app.infrastructure.observability.otel import init_otel
 from app.infrastructure.taskiq.broker import get_broker
 from app.presentation.api.exceptions.exception_handler import ExceptionHandler
 from app.presentation.api.middlewares import request_id_middleware
@@ -52,6 +53,8 @@ async def lifespan(app: FastAPI):
         await broker.shutdown()
     await app.state.dishka_container.close()
 
+    app.state.tracer_provider.shutdown()
+
 
 def create_app() -> FastAPI:
     configure_logging()
@@ -65,5 +68,8 @@ def create_app() -> FastAPI:
     setup_routers(app=app)
     setup_middlewares(app=app)
     setup_exception_handler(app=app)
+
+    if settings.grafana_enable:
+        init_otel(app=app)
 
     return app

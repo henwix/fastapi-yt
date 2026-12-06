@@ -7,6 +7,7 @@ from app.core.configs.cleanups import CleanupsSettings
 from app.core.configs.database import DatabaseSettings
 from app.core.configs.email import EmailSettings
 from app.core.configs.general import GeneralSettings
+from app.core.configs.grafana import GrafanaSettings
 from app.core.configs.http import HttpSettings
 from app.core.configs.oauth import OAuthSettings
 from app.core.configs.s3 import S3Settings
@@ -23,6 +24,7 @@ class Settings(
     S3Settings,
     EmailSettings,
     CleanupsSettings,
+    GrafanaSettings,
 ):
     model_config = SettingsConfigDict(
         extra='ignore',

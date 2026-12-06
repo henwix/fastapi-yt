@@ -2,10 +2,13 @@ DC := "docker compose"
 LOGS := "docker logs"
 EXEC := "docker exec -it"
 APP_DEV_FILE := "docker_compose/backend.yaml"
+OBSERVABILITY_FILE := "docker_compose/observability/observability.yaml"
 STORAGES_FILE := "docker_compose/storages.yaml"
 APP_CONTAINER := "fastapi-yt-backend-dev"
 TASKIQ_CONTAINER := "fastapi-yt-taskiq-dev"
 DATABASE_CONTAINER := "fastapi-yt-postgres-dev"
+ALLOY_CONTAINER := "fastapi-yt-alloy-dev"
+TEMPO_CONTAINER := "fastapi-yt-tempo-dev"
 ALEMBIC_CONFIG := "-c app/infrastructure/sqlalchemy/alembic/alembic.ini"
 ENV := "--env-file .env"
 
@@ -26,6 +29,12 @@ down:
 
 restart:
 	{{DC}} -f {{APP_DEV_FILE}} {{ENV}} -f {{STORAGES_FILE}} {{ENV}} down && {{DC}} -f {{APP_DEV_FILE}} {{ENV}} -f {{STORAGES_FILE}} {{ENV}} up --build -d
+
+obs-up:
+	{{DC}} -f {{OBSERVABILITY_FILE}} up --build -d
+
+obs-down:
+	{{DC}} -f {{OBSERVABILITY_FILE}} down
 
 makemigration m:
 	{{EXEC}} {{APP_CONTAINER}} alembic {{ALEMBIC_CONFIG}} revision --autogenerate -m "{{m}}"

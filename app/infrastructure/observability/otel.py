@@ -1,12 +1,19 @@
 from fastapi import FastAPI
 from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+from opentelemetry.instrumentation.asyncio import AsyncioInstrumentor
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+from opentelemetry.instrumentation.httpx import HTTPX2ClientInstrumentor
+from opentelemetry.instrumentation.logging import LoggingInstrumentor
+from opentelemetry.instrumentation.redis import RedisInstrumentor
+from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
 from app.core.configs import settings
+from app.infrastructure.redis.client import get_redis_client
+from app.infrastructure.sqlalchemy.config import create_engine
 
 
 def init_resource(service_name: str) -> Resource:
@@ -31,4 +38,10 @@ def init_otel(app: FastAPI) -> None:
     resource = init_resource(service_name='fastapi-yt')
     tracer = init_tracer(resource=resource)
     app.state.tracer_provider = tracer
+
+    AsyncioInstrumentor().instrument()
+    SQLAlchemyInstrumentor().instrument(engine=create_engine().sync_engine)
+    RedisInstrumentor().instrument_client(client=get_redis_client())
+    HTTPX2ClientInstrumentor().instrument()
+    LoggingInstrumentor().instrument(inject_trace_context=True)
     FastAPIInstrumentor.instrument_app(app=app, tracer_provider=tracer)

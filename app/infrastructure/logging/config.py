@@ -10,17 +10,17 @@ from app.utils.datetime import get_current_utc_datetime
 class JSONFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         log_record = {
-            'timestamp': get_current_utc_datetime().isoformat(),
-            'process': record.processName,
+            'timestamp': get_current_utc_datetime().strftime('%Y-%m-%d %H:%M:%S.%f.%z'),
             'level': record.levelname,
-            'module': record.name,
-            'line': record.lineno,
+            'module': f'{record.name}:{record.lineno}',
+            'trace_id': getattr(record, 'otelTraceID', '-'),
+            'span_id_id': getattr(record, 'otelSpanID', '-'),
+            'resource.service.name': getattr(record, 'otelServiceName', '-'),
             'message': record.getMessage(),
         }
 
         if record.exc_info:
             log_record['exception'] = self.formatException(record.exc_info)
-
         if hasattr(record, 'log_meta') and record.log_meta:
             log_record['log_meta'] = record.log_meta
         if hasattr(record, 'exceptions') and record.exceptions:
@@ -32,11 +32,12 @@ class JSONFormatter(logging.Formatter):
 class StringFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         log_record = [
-            f'{get_current_utc_datetime().isoformat()} | ',
-            f'{record.processName} | ',
-            f'{record.levelname:<8} | ',
-            f'{record.name}:{record.lineno} - ',
-            record.getMessage(),
+            f'{get_current_utc_datetime().strftime("%Y-%m-%d %H:%M:%S.%f.%z")} ',
+            f'{record.levelname} ',
+            f'[{record.name}:{record.lineno}] ',
+            f'[trace_id={getattr(record, "otelTraceID", "0")} span_id={getattr(record, "otelSpanID", "0")} ',
+            f'resource.service.name={getattr(record, "otelServiceName", "-")}] ',
+            f'- {record.getMessage()}',
         ]
 
         if hasattr(record, 'log_meta') and record.log_meta:
@@ -61,15 +62,39 @@ log_config = {
             '()': StringFormatter,
         },
     },
+    'filters': {
+        'favicon_filter': {
+            '()': 'app.infrastructure.logging.filters.FaviconFilter',
+        },
+        'metrics_filter': {
+            '()': 'app.infrastructure.logging.filters.MetricsFilter',
+        },
+    },
     'handlers': {
         'logger_console': {
             'level': settings.logging_level,
             'class': 'logging.StreamHandler',
             'formatter': 'string' if settings.debug else 'json',
+            'filters': ['favicon_filter', 'metrics_filter'],
         },
     },
     'loggers': {
-        'app': {
+        'root': {
+            'level': 'DEBUG',
+            'handlers': ['logger_console'],
+            'propagate': False,
+        },
+        'uvicorn': {
+            'level': 'DEBUG',
+            'handlers': ['logger_console'],
+            'propagate': False,
+        },
+        'uvicorn.access': {
+            'level': 'DEBUG',
+            'handlers': ['logger_console'],
+            'propagate': False,
+        },
+        'uvicorn.error': {
             'level': 'DEBUG',
             'handlers': ['logger_console'],
             'propagate': False,

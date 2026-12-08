@@ -26,3 +26,19 @@ otelcol.exporter.otlp "tempo" {
     }
   }
 }
+
+prometheus.scrape "fastapi" {
+	targets = [{
+		__address__ = "backend:8000",
+	}]
+	forward_to      = [prometheus.remote_write.default.receiver]
+	job_name        = "fastapi"
+	scrape_interval = "5s"
+	scrape_timeout  = "5s"
+}
+
+prometheus.remote_write "default" {
+  endpoint {
+    url = "http://prometheus:9090/api/v1/write"
+  }
+}

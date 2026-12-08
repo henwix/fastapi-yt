@@ -8,6 +8,7 @@ class DatabaseSettings(BaseSettings):
     db_name: str = Field(default='postgres', alias='POSTGRES_DB')
     db_host: str = Field(default='postgres', alias='POSTGRES_HOST')
     db_port: int = Field(default=5432, alias='POSTGRES_PORT')
+    db_echo: bool = False
 
     db_pool_size: int = 50
     db_max_overflow: int = 10

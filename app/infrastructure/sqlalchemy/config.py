@@ -1,3 +1,4 @@
+from functools import lru_cache
 from typing import Literal
 
 import msgspec
@@ -6,10 +7,11 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from app.core.configs import settings
 
 
+@lru_cache(1)
 def create_engine(
     db_url: str = settings.db_url,
-    echo: bool = settings.debug,
-    echo_pool: bool | Literal['debug'] = settings.debug,
+    echo: bool = settings.db_echo,
+    echo_pool: bool | Literal['debug'] = settings.db_echo,
 ) -> AsyncEngine:
     return create_async_engine(
         url=db_url,

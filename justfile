@@ -7,8 +7,6 @@ STORAGES_FILE := "docker_compose/storages.yaml"
 APP_CONTAINER := "fastapi-yt-backend-dev"
 TASKIQ_CONTAINER := "fastapi-yt-taskiq-dev"
 DATABASE_CONTAINER := "fastapi-yt-postgres-dev"
-ALLOY_CONTAINER := "fastapi-yt-alloy-dev"
-TEMPO_CONTAINER := "fastapi-yt-tempo-dev"
 ALEMBIC_CONFIG := "-c app/infrastructure/sqlalchemy/alembic/alembic.ini"
 ENV := "--env-file .env"
 

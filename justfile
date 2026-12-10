@@ -34,6 +34,9 @@ obs-up:
 obs-down:
 	{{DC}} -f {{OBSERVABILITY_FILE}} down
 
+obs-restart:
+	{{DC}} -f {{OBSERVABILITY_FILE}} down && {{DC}} -f {{OBSERVABILITY_FILE}} up --build -d
+
 makemigration m:
 	{{EXEC}} {{APP_CONTAINER}} alembic {{ALEMBIC_CONFIG}} revision --autogenerate -m "{{m}}"
 

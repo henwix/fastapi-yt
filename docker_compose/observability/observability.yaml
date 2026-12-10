@@ -25,6 +25,20 @@ services:
       - fastapi-yt.prometheus.data:/prometheus
     networks:
       - backend
+  loki:
+    image: grafana/loki:3.7.11
+    container_name: fastapi-yt-loki-dev
+    restart: unless-stopped
+    command:
+      - -config.file=/etc/loki/config.yaml
+      - -target=all
+    volumes:
+      - ./loki/config.yaml:/etc/loki/config.yaml:ro
+      - fastapi-yt.loki.data:/loki
+    ports:
+      - "3100:3100"
+    networks:
+      - backend
   alloy:
     image: grafana/alloy:v1.22.0
     container_name: fastapi-yt-alloy-dev
@@ -36,12 +50,16 @@ services:
       - /etc/alloy/config.alloy
     volumes:
       - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock
       - fastapi-yt.alloy.data:/var/lib/alloy/data
+    ports:
+      - "12345:12345"
     networks:
       - backend
     depends_on:
       - tempo
       - prometheus
+      - loki
   grafana:
     image: grafana/grafana:latest
     container_name: fastapi-yt-grafana-dev
@@ -50,18 +68,24 @@ services:
       - "3000:3000"
     volumes:
       - fastapi-yt.grafana.data:/var/lib/grafana
+      - ./grafana/:/etc/grafana/provisioning/datasources
+      - ./grafana/dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml
+      - ./grafana/dashboards:/etc/grafana/dashboards
     networks:
       - backend
     depends_on:
       - tempo
       - prometheus
       - alloy
+      - loki
 
 volumes:
   fastapi-yt.tempo.data:
     name: fastapi-yt.tempo.data
   fastapi-yt.prometheus.data:
     name: fastapi-yt.prometheus.data
+  fastapi-yt.loki.data:
+    name: fastapi-yt.loki.data
   fastapi-yt.alloy.data:
     name: fastapi-yt.alloy.data
   fastapi-yt.grafana.data:

@@ -35,7 +35,7 @@ def init_tracer(resource: Resource) -> TracerProvider:
 
 
 def init_otel(app: FastAPI) -> None:
-    resource = init_resource(service_name='fastapi-yt')
+    resource = init_resource(service_name='backend')
     tracer = init_tracer(resource=resource)
     app.state.tracer_provider = tracer
 

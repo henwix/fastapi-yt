@@ -7,15 +7,32 @@ from app.core.configs import settings
 from app.utils.datetime import get_current_utc_datetime
 
 
-class JSONFormatter(logging.Formatter):
+class BaseFormatter(logging.Formatter):
+    def get_time(self) -> str:
+        return get_current_utc_datetime().strftime('%Y-%m-%d %H:%M:%S.%f%z')
+
+    def get_module(self, record: logging.LogRecord) -> str:
+        return f'{record.name}:{record.lineno}'
+
+    def get_trace_id(self, record: logging.LogRecord) -> str:
+        return getattr(record, 'otelTraceID', '0')
+
+    def get_span_id(self, record: logging.LogRecord) -> str:
+        return getattr(record, 'otelSpanID', '0')
+
+    def get_service_name(self, record: logging.LogRecord) -> str:
+        return getattr(record, 'otelServiceName', '-')
+
+
+class JSONFormatter(BaseFormatter):
     def format(self, record: logging.LogRecord) -> str:
         log_record = {
-            'timestamp': get_current_utc_datetime().strftime('%Y-%m-%d %H:%M:%S.%f.%z'),
+            'timestamp': self.get_time(),
             'level': record.levelname,
-            'module': f'{record.name}:{record.lineno}',
-            'trace_id': getattr(record, 'otelTraceID', '-'),
-            'span_id_id': getattr(record, 'otelSpanID', '-'),
-            'resource.service.name': getattr(record, 'otelServiceName', '-'),
+            'module': self.get_module(record=record),
+            'trace_id': self.get_trace_id(record=record),
+            'span_id': self.get_span_id(record=record),
+            'resource.service.name': self.get_service_name(record=record),
             'message': record.getMessage(),
         }
 
@@ -29,14 +46,14 @@ class JSONFormatter(logging.Formatter):
         return msgspec.json.encode(log_record).decode()
 
 
-class StringFormatter(logging.Formatter):
+class StringFormatter(BaseFormatter):
     def format(self, record: logging.LogRecord) -> str:
         log_record = [
-            f'{get_current_utc_datetime().strftime("%Y-%m-%d %H:%M:%S.%f.%z")} ',
+            f'{self.get_time()} ',
             f'{record.levelname} ',
-            f'[{record.name}:{record.lineno}] ',
-            f'[trace_id={getattr(record, "otelTraceID", "0")} span_id={getattr(record, "otelSpanID", "0")} ',
-            f'resource.service.name={getattr(record, "otelServiceName", "-")}] ',
+            f'[{self.get_module(record=record)}] ',
+            f'[trace_id={self.get_trace_id(record=record)} span_id={self.get_span_id(record=record)} ',
+            f'resource.service.name={self.get_service_name(record=record)}] ',
             f'- {record.getMessage()}',
         ]
 
@@ -44,7 +61,6 @@ class StringFormatter(logging.Formatter):
             log_record.append(f'\nlog_meta:{msgspec.json.encode(record.log_meta).decode()}')
         if hasattr(record, 'exceptions') and record.exceptions:
             log_record.append(f'\nexceptions:{msgspec.json.encode(record.exceptions).decode()}')
-
         if record.exc_info:
             log_record.append(self.formatException(record.exc_info))
 

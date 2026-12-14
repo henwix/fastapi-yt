@@ -7,7 +7,6 @@ from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoin
 from starlette.requests import Request
 from starlette.responses import Response
 from starlette.routing import Match
-from starlette.status import HTTP_500_INTERNAL_SERVER_ERROR
 from starlette.types import ASGIApp
 
 INFO = Gauge('fastapi_app_info', 'FastAPI application information.', ['app_name'])
@@ -55,7 +54,6 @@ class PrometheusMiddleware(BaseHTTPMiddleware):
         try:
             response = await call_next(request)
         except BaseException as e:
-            status_code = HTTP_500_INTERNAL_SERVER_ERROR
             EXCEPTIONS.labels(method=method, path=path, exception_type=type(e).__name__, app_name=self.app_name).inc()
             raise e from None
         else:
@@ -84,5 +82,5 @@ class PrometheusMiddleware(BaseHTTPMiddleware):
         return request.url.path, False
 
 
-def metrics(request: Request) -> Response:
+def metrics(_: Request) -> Response:
     return Response(generate_latest(REGISTRY), headers={'Content-Type': CONTENT_TYPE_LATEST})

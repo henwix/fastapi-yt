@@ -12,6 +12,7 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
 from app.core.configs import settings
+from app.infrastructure.observability.prometheus import PrometheusMiddleware, metrics
 from app.infrastructure.redis.client import get_redis_client
 from app.infrastructure.sqlalchemy.config import create_engine
 
@@ -34,10 +35,12 @@ def init_tracer(resource: Resource) -> TracerProvider:
     return provider
 
 
-def init_otel(app: FastAPI) -> None:
-    resource = init_resource(service_name='backend')
+def setup_otel(app: FastAPI) -> None:
+    resource = init_resource(service_name=settings.grafana_app_name)
     tracer = init_tracer(resource=resource)
     app.state.tracer_provider = tracer
+    app.add_route('/metrics', metrics)
+    app.add_middleware(PrometheusMiddleware, app_name=settings.grafana_app_name)
 
     AsyncioInstrumentor().instrument()
     SQLAlchemyInstrumentor().instrument(engine=create_engine().sync_engine)

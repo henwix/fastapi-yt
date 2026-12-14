@@ -47,6 +47,6 @@ datasources:
       derivedFields:
         - datasourceUid: tempo
           matcherType: regex
-          matcherRegex: (?:trace_id)=(\w+)
+          matcherRegex: trace_id"?\s*[=:]\s*"?(\w+)
           name: TraceID
           url: '$${__value.raw}'

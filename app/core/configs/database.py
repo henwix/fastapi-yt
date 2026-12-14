@@ -1,13 +1,12 @@
-from pydantic import Field
 from pydantic_settings import BaseSettings
 
 
 class DatabaseSettings(BaseSettings):
-    db_user: str = Field(default='postgres', alias='POSTGRES_USER')
-    db_password: str = Field(default='postgres', alias='POSTGRES_PASSWORD')
-    db_name: str = Field(default='postgres', alias='POSTGRES_DB')
-    db_host: str = Field(default='postgres', alias='POSTGRES_HOST')
-    db_port: int = Field(default=5432, alias='POSTGRES_PORT')
+    db_user: str = 'postgres'
+    db_password: str = 'postgres'
+    db_name: str = 'postgres'
+    db_host: str = 'postgres'
+    db_port: int = 5432
     db_echo: bool = False
 
     db_pool_size: int = 50

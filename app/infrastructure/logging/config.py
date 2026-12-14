@@ -15,10 +15,10 @@ class BaseFormatter(logging.Formatter):
         return f'{record.name}:{record.lineno}'
 
     def get_trace_id(self, record: logging.LogRecord) -> str:
-        return getattr(record, 'otelTraceID', '0')
+        return getattr(record, 'otelTraceID', settings.trace_default_value)
 
     def get_span_id(self, record: logging.LogRecord) -> str:
-        return getattr(record, 'otelSpanID', '0')
+        return getattr(record, 'otelSpanID', settings.trace_default_value)
 
     def get_service_name(self, record: logging.LogRecord) -> str:
         return getattr(record, 'otelServiceName', '-')

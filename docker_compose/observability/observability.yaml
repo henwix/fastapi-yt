@@ -35,8 +35,6 @@ services:
     volumes:
       - ./loki/config.yaml:/etc/loki/config.yaml:ro
       - fastapi-yt.loki.data:/loki
-    ports:
-      - "3100:3100"
     networks:
       - backend
   alloy:
@@ -52,8 +50,6 @@ services:
       - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
       - /var/run/docker.sock:/var/run/docker.sock
       - fastapi-yt.alloy.data:/var/lib/alloy/data
-    ports:
-      - "12345:12345"
     networks:
       - backend
     depends_on:
@@ -71,6 +67,10 @@ services:
       - ./grafana/:/etc/grafana/provisioning/datasources
       - ./grafana/dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml
       - ./grafana/dashboards:/etc/grafana/dashboards
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: false
     networks:
       - backend
     depends_on:

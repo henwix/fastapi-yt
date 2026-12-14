@@ -8,8 +8,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from app.core.configs import settings
 from app.infrastructure.di.container import get_container
 from app.infrastructure.logging.config import configure_logging
-from app.infrastructure.observability.otel import init_otel
-from app.infrastructure.observability.prometheus import PrometheusMiddleware, metrics
+from app.infrastructure.observability.otel import setup_otel
 from app.infrastructure.taskiq.broker import get_broker
 from app.presentation.api.exceptions.exception_handler import ExceptionHandler
 from app.presentation.api.middlewares import request_id_middleware
@@ -23,7 +22,6 @@ def setup_di(app: FastAPI) -> None:
 
 def setup_routers(app: FastAPI) -> None:
     app.include_router(router=v1_router, prefix='/v1')
-    app.add_route('/metrics', metrics)
 
 
 def setup_middlewares(app: FastAPI) -> None:
@@ -36,7 +34,6 @@ def setup_middlewares(app: FastAPI) -> None:
         expose_headers=settings.cors_exposed_headers,
     )
     app.add_middleware(BaseHTTPMiddleware, dispatch=request_id_middleware)
-    app.add_middleware(PrometheusMiddleware, app_name='fastapi-yt')
 
 
 def setup_exception_handler(app: FastAPI) -> None:
@@ -61,6 +58,7 @@ async def lifespan(app: FastAPI):
 
 
 def create_app() -> FastAPI:
+    configure_logging()
     app = FastAPI(
         title=settings.app_name,
         lifespan=lifespan,
@@ -72,7 +70,5 @@ def create_app() -> FastAPI:
     setup_exception_handler(app=app)
 
     if settings.grafana_enable:
-        init_otel(app=app)
-
-    configure_logging()
+        setup_otel(app=app)
     return app

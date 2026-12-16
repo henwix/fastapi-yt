@@ -25,7 +25,7 @@ def init_resource(service_name: str) -> Resource:
     )
 
 
-def init_tracer(resource: Resource) -> TracerProvider:
+def init_tracer_provider(resource: Resource) -> TracerProvider:
     provider = TracerProvider(resource=resource)
     exporter = OTLPSpanExporter(endpoint=settings.grafana_otlp_grpc_endpoint, insecure=True)
     processor = BatchSpanProcessor(span_exporter=exporter)
@@ -37,8 +37,8 @@ def init_tracer(resource: Resource) -> TracerProvider:
 
 def setup_otel(app: FastAPI) -> None:
     resource = init_resource(service_name=settings.grafana_app_name)
-    tracer = init_tracer(resource=resource)
-    app.state.tracer_provider = tracer
+    provider = init_tracer_provider(resource=resource)
+    app.state.tracer_provider = provider
     app.add_route('/metrics', metrics)
     app.add_middleware(PrometheusMiddleware, app_name=settings.grafana_app_name)
 
@@ -47,4 +47,4 @@ def setup_otel(app: FastAPI) -> None:
     RedisInstrumentor().instrument_client(client=get_redis_client())
     HTTPX2ClientInstrumentor().instrument()
     LoggingInstrumentor().instrument(inject_trace_context=True)
-    FastAPIInstrumentor.instrument_app(app=app, tracer_provider=tracer)
+    FastAPIInstrumentor.instrument_app(app=app, tracer_provider=provider)

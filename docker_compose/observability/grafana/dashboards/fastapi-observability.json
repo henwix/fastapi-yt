@@ -5,8 +5,8 @@
     "name": "fastapi-observability",
     "namespace": "default",
     "uid": "d0ec9096-0bc8-4c28-aa5c-9c776e8d9fa7",
-    "resourceVersion": "1797250141419996",
-    "generation": 2,
+    "resourceVersion": "1797774891023013",
+    "generation": 6,
     "creationTimestamp": "2026-12-14T10:27:04Z",
     "labels": {
       "grafana.app/deprecatedInternalID": "2219486751416320"
@@ -15,11 +15,11 @@
       "grafana.app/createdBy": "access-policy:service",
       "grafana.app/managedBy": "classic-file-provisioning",
       "grafana.app/managerId": "FastAPI Observability",
-      "grafana.app/sourceChecksum": "351a3779efca6051503e9ca4e6535d24",
+      "grafana.app/sourceChecksum": "392eb2007521c30516a392291c60237d",
       "grafana.app/sourcePath": "/etc/grafana/dashboards/fastapi-observability.json",
-      "grafana.app/sourceTimestamp": "1797250136000",
+      "grafana.app/sourceTimestamp": "1797774862000",
       "grafana.app/updatedBy": "access-policy:service",
-      "grafana.app/updatedTimestamp": "2026-12-14T12:09:01Z",
+      "grafana.app/updatedTimestamp": "2026-12-20T13:54:50Z",
       "grafana.app/folder": ""
     }
   },
@@ -460,7 +460,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "fastapi_requests_total{app_name=\"$app_name\", path!=\"/metrics\"}",
+                        "expr": "sum by (path) (increase(fastapi_requests_total{app_name=\"$app_name\", path!=\"/metrics\"}[$__range]))",
                         "instant": true,
                         "interval": "",
                         "legendFormat": "{{method}} {{path}}",
@@ -473,7 +473,7 @@
                 }
               ],
               "queryOptions": {
-                "timeFrom": "24h"
+                "timeFrom": "now-1h"
               },
               "transformations": [
                 {
@@ -872,7 +872,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(fastapi_exceptions_total{app_name=\"$app_name\"})",
+                        "expr": "sum(increase(fastapi_exceptions_total{app_name=\"$app_name\"}[$__range]))",
                         "instant": true,
                         "interval": "",
                         "legendFormat": "",
@@ -885,7 +885,7 @@
                 }
               ],
               "queryOptions": {
-                "timeFrom": "24h"
+                "timeFrom": "now-1h"
               },
               "transformations": []
             }
@@ -961,7 +961,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "sum(fastapi_requests_total{app_name=\"$app_name\", path!=\"/metrics\"})",
+                        "expr": "sum(increase(fastapi_requests_total{app_name=\"$app_name\", path!=\"/metrics\"}[$__range]))",
                         "instant": true,
                         "interval": "",
                         "legendFormat": "",
@@ -974,7 +974,7 @@
                 }
               ],
               "queryOptions": {
-                "timeFrom": "24h"
+                "timeFrom": "now-1h"
               },
               "transformations": [
                 {
@@ -1064,10 +1064,12 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
+                        "editorMode": "code",
                         "exemplar": true,
-                        "expr": "fastapi_requests_duration_seconds_sum{app_name=\"$app_name\"} / fastapi_requests_duration_seconds_count{app_name=\"$app_name\"}",
+                        "expr": "sum by (path) (\n  rate(fastapi_requests_duration_seconds_sum{\n    app_name=\"$app_name\"\n  }[$__rate_interval])\n)\n/\nsum by (path) (\n  rate(fastapi_requests_duration_seconds_count{\n    app_name=\"$app_name\"\n  }[$__rate_interval])\n)",
                         "interval": "",
-                        "legendFormat": "{{method}} {{path}}"
+                        "legendFormat": "{{method}} {{path}}",
+                        "range": true
                       },
                       "version": "v0"
                     },

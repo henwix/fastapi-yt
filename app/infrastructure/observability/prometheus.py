@@ -1,5 +1,6 @@
 import time
 
+from fastapi import status
 from opentelemetry import trace
 from prometheus_client import REGISTRY, Counter, Gauge, Histogram
 from prometheus_client.openmetrics.exposition import CONTENT_TYPE_LATEST, generate_latest
@@ -54,8 +55,9 @@ class PrometheusMiddleware(BaseHTTPMiddleware):
         try:
             response = await call_next(request)
         except BaseException as e:
+            status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
             EXCEPTIONS.labels(method=method, path=path, exception_type=type(e).__name__, app_name=self.app_name).inc()
-            raise e from None
+            raise
         else:
             status_code = response.status_code
             after_time = time.perf_counter()

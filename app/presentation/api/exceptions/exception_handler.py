@@ -66,3 +66,16 @@ class ExceptionHandler:
 
     def setup_handler(self, app: FastAPI) -> None:
         app.add_exception_handler(AppError, self._handle)
+
+
+async def unknown_exception_handler(_: Request, exc: Exception) -> MsgSpecJSONResponse:
+    logger.exception(
+        msg='Unknown exception occured',
+        extra={
+            'log_meta': {'exc_name': exc.__class__.__name__},
+        },
+    )
+    return MsgSpecJSONResponse(
+        content={'detail': 'Unknown exception occured'},
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+    )

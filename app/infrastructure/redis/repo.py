@@ -16,6 +16,9 @@ class RedisRepo(IKVRepo):
     async def get(self, key: str) -> str | bytes | None:
         return await self._redis.get(name=key)
 
+    async def getdel(self, key: str) -> str | bytes | None:
+        return await self._redis.getdel(name=key)
+
     async def delete(self, key: str) -> bool:
         return (await self._redis.delete(key)) > 0
 

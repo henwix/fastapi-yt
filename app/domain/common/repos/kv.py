@@ -9,6 +9,9 @@ class IKVRepo(ABC):
     async def get(self, key: str) -> str | bytes | None: ...
 
     @abstractmethod
+    async def getdel(self, key: str) -> str | bytes | None: ...
+
+    @abstractmethod
     async def delete(self, key: str) -> bool: ...
 
     @abstractmethod

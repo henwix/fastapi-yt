@@ -10,6 +10,7 @@ class OAuthInvalidStateError(AppError):
     message = 'Invalid state'
     provider: OAuthProviderEnum
     state: str | None
+    error_detail: str
 
 
 @dataclass(kw_only=True)

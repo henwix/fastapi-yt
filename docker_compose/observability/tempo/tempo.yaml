@@ -11,6 +11,12 @@ distributor:
         http:
           endpoint: "0.0.0.0:4318"
 
+backend_scheduler:
+  provider:
+    compaction:
+      compaction:
+        block_retention: 360h
+
 storage:
   trace:
     backend: local

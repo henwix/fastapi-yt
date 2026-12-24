@@ -1,0 +1,91 @@
+services:
+  tempo:
+    image: grafana/tempo:3.1.1
+    container_name: fastapi-yt-tempo-dev
+    command:
+      - "-target=all"
+      - "-config.file=/etc/tempo/tempo.yaml"
+    volumes:
+      - ./tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
+      - fastapi-yt.tempo.data:/var/tempo
+    networks:
+      - backend
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: fastapi-yt-prometheus-dev
+    command:
+      - --config.file=/etc/prometheus/prometheus.yaml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-remote-write-receiver
+      - --enable-feature=exemplar-storage
+    volumes:
+      - ./prometheus/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - fastapi-yt.prometheus.data:/prometheus
+    networks:
+      - backend
+  loki:
+    image: grafana/loki:3.7.11
+    container_name: fastapi-yt-loki-dev
+    command:
+      - -config.file=/etc/loki/config.yaml
+      - -target=all
+    volumes:
+      - ./loki/config.yaml:/etc/loki/config.yaml:ro
+      - fastapi-yt.loki.data:/loki
+    networks:
+      - backend
+  alloy:
+    image: grafana/alloy:v1.22.0
+    container_name: fastapi-yt-alloy-dev
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - fastapi-yt.alloy.data:/var/lib/alloy/data
+    networks:
+      - backend
+    depends_on:
+      - tempo
+      - prometheus
+      - loki
+  grafana:
+    image: grafana/grafana:latest
+    container_name: fastapi-yt-grafana-dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - fastapi-yt.grafana.data:/var/lib/grafana
+      - ./grafana/:/etc/grafana/provisioning/datasources
+      - ./grafana/dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml
+      - ./grafana/dashboards:/etc/grafana/dashboards
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: false
+    networks:
+      - backend
+    depends_on:
+      - tempo
+      - prometheus
+      - alloy
+      - loki
+
+volumes:
+  fastapi-yt.tempo.data:
+    name: fastapi-yt.tempo.data
+  fastapi-yt.prometheus.data:
+    name: fastapi-yt.prometheus.data
+  fastapi-yt.loki.data:
+    name: fastapi-yt.loki.data
+  fastapi-yt.alloy.data:
+    name: fastapi-yt.alloy.data
+  fastapi-yt.grafana.data:
+    name: fastapi-yt.grafana.data
+
+networks:
+  backend:
+    name: backend

@@ -2,6 +2,7 @@ DC := "docker compose"
 LOGS := "docker logs"
 EXEC := "docker exec -it"
 APP_DEV_FILE := "docker_compose/backend.yaml"
+OBSERVABILITY_FILE := "docker_compose/observability/observability.yaml"
 STORAGES_FILE := "docker_compose/storages.yaml"
 APP_CONTAINER := "fastapi-yt-backend-dev"
 TASKIQ_CONTAINER := "fastapi-yt-taskiq-dev"
@@ -12,20 +13,29 @@ ENV := "--env-file .env"
 help:
   just -l
 
-up:
+u:
 	{{DC}} -f {{APP_DEV_FILE}} {{ENV}} -f {{STORAGES_FILE}} {{ENV}} up --build -d
 
-logs:
+l:
 	{{LOGS}} {{APP_CONTAINER}} -f
 
-taskiq-logs:
-	{{LOGS}} {{TASKIQ_CONTAINER}} -f
-
-down:
+d:
 	{{DC}} -f {{APP_DEV_FILE}} {{ENV}} -f {{STORAGES_FILE}} {{ENV}} down
 
-restart:
+r:
 	{{DC}} -f {{APP_DEV_FILE}} {{ENV}} -f {{STORAGES_FILE}} {{ENV}} down && {{DC}} -f {{APP_DEV_FILE}} {{ENV}} -f {{STORAGES_FILE}} {{ENV}} up --build -d
+
+taskiq-l:
+	{{LOGS}} {{TASKIQ_CONTAINER}} -f
+
+obs-u:
+	{{DC}} -f {{OBSERVABILITY_FILE}} {{ENV}} up --build -d
+
+obs-d:
+	{{DC}} -f {{OBSERVABILITY_FILE}} {{ENV}} down
+
+obs-r:
+	{{DC}} -f {{OBSERVABILITY_FILE}} {{ENV}} down && {{DC}} -f {{OBSERVABILITY_FILE}} {{ENV}} up --build -d
 
 makemigration m:
 	{{EXEC}} {{APP_CONTAINER}} alembic {{ALEMBIC_CONFIG}} revision --autogenerate -m "{{m}}"

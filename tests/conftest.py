@@ -149,6 +149,7 @@ def test_override_settings() -> None:
     settings.oauth_github_client_secret = '456'
     settings.oauth_google_client_id = '123'
     settings.oauth_google_client_secret = '456'
+    settings.grafana_enable = False
 
 
 @pytest.fixture

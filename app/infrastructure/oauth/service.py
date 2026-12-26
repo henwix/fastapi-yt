@@ -2,7 +2,6 @@ import hashlib
 import secrets
 from base64 import urlsafe_b64encode
 from dataclasses import dataclass
-from typing import cast
 
 from app.application.oauth.dto import OAuthProviderUserData
 from app.application.oauth.interfaces import IOAuthProvider, IOAuthProviderFactory, IOAuthService, IOAuthServiceFactory
@@ -25,7 +24,7 @@ class OAuthService(IOAuthService):
     async def create_state(self) -> str:
         state = secrets.token_hex(16)
         key = self._build_state_key(state=state)
-        await self._kv_repo.set(key=key, value=state, ttl_seconds=60 * 10)
+        await self._kv_repo.set(key=key, value='', ttl_seconds=60 * 10)
         return state
 
     async def validate_state(self, state: str) -> None:
@@ -47,7 +46,7 @@ class OAuthService(IOAuthService):
 
     async def get_pkce_verifier(self, state: str) -> str:
         key = self._build_pkce_key(state=state)
-        verifier = cast(str | None, await self._kv_repo.getdel(key=key))
+        verifier = await self._kv_repo.getdel(key=key)
         if verifier is None:
             raise OAuthInvalidStateError(
                 provider=self._oauth_provider.provider_name,

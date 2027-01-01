@@ -34,7 +34,7 @@ class GoogleOAuthProvider(IOAuthProvider):
     def provider_name(self) -> OAuthProviderEnum:
         return OAuthProviderEnum.GOOGLE
 
-    def get_login_url(self, state: str) -> str:
+    def get_login_url(self, state: str, code_challenge: str) -> str:
         query_params = {
             'client_id': self._client_id,
             'redirect_uri': self._redirect_uri,
@@ -42,16 +42,19 @@ class GoogleOAuthProvider(IOAuthProvider):
             'scope': self._scope,
             'access_type': self._access_type,
             'state': state,
+            'code_challenge': code_challenge,
+            'code_challenge_method': 'S256',
         }
         return f'{self._google_oauth_url}?{urlencode(query_params)}'
 
-    async def exchange_code(self, code: str) -> str:
+    async def exchange_code(self, code: str, code_verifier: str) -> str:
         request_body = {
             'client_id': self._client_id,
             'client_secret': self._client_secret,
             'code': unquote(code),
             'grant_type': self._grant_type,
             'redirect_uri': self._redirect_uri,
+            'code_verifier': code_verifier,
         }
         try:
             response = await self._http_client.post(url=self._google_token_url, data=request_body)

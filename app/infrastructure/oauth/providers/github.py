@@ -67,21 +67,24 @@ class GitHubOAuthProvider(IOAuthProvider):
     def provider_name(self) -> OAuthProviderEnum:
         return OAuthProviderEnum.GITHUB
 
-    def get_login_url(self, state: str) -> str:
+    def get_login_url(self, state: str, code_challenge: str) -> str:
         query_params = {
             'client_id': self._client_id,
             'redirect_uri': self._redirect_uri,
             'scope': self._scope,
             'state': state,
+            'code_challenge': code_challenge,
+            'code_challenge_method': 'S256',
         }
         return f'{self._github_oauth_url}authorize?{urlencode(query_params)}'
 
-    async def exchange_code(self, code: str) -> str:
+    async def exchange_code(self, code: str, code_verifier: str) -> str:
         request_body = {
             'client_id': self._client_id,
             'client_secret': self._client_secret,
             'redirect_uri': self._redirect_uri,
             'code': code,
+            'code_verifier': code_verifier,
         }
         headers = {'Accept': 'application/json'}
         token_url = f'{self._github_oauth_url}access_token'

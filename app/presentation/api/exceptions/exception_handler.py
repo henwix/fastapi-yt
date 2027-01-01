@@ -42,7 +42,7 @@ class ExceptionHandler:
                 break
 
             exc_data = {
-                'name': type(current_exc).__name__,
+                'exc_name': current_exc.__class__.__name__,
                 'message': current_exc.message,
                 'meta': asdict(current_exc),
             }
@@ -52,10 +52,14 @@ class ExceptionHandler:
         return exceptions
 
     async def _handle(self, _: Request, exc: AppError) -> MsgSpecJSONResponse:
+        log_meta = {
+            'exc_name': exc.__class__.__name__,
+            **asdict(exc),
+        }
         logger.error(
             msg=exc.message,
             extra={
-                'log_meta': asdict(exc),
+                'log_meta': log_meta,
                 'exceptions': self._get_exceptions_chain(exc=exc),
             },
         )

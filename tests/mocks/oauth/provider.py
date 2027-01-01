@@ -12,10 +12,10 @@ class MockOAuthProvider(IOAuthProvider):
     def provider_name(self) -> OAuthProviderEnum:
         return self.user_data.provider
 
-    def get_login_url(self, state: str) -> str:
-        return f'https://fake-oauth.test/auth?state={state}'
+    def get_login_url(self, state: str, code_challenge: str) -> str:
+        return f'https://fake-oauth.test/auth?state={state}&code_challenge={code_challenge}'
 
-    async def exchange_code(self, code: str) -> str:
+    async def exchange_code(self, code: str, code_verifier: str) -> str:
         return 'fake-access-token'
 
     async def get_user_data(self, token: str) -> OAuthProviderUserData:

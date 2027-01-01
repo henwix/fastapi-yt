@@ -36,7 +36,7 @@ class Httpx2Client(IHttpClient):
             raise HttpResponseError(
                 url=url,
                 method=method,
-                error_detail=str(e),
+                error_detail=response.text,
                 status_code=response.status_code,
             ) from e
 

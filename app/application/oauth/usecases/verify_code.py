@@ -23,7 +23,7 @@ class VerifyOAuthCodeUseCase:
     async def execute(self, command: VerifyOAuthCodeCommand) -> JWTTokens | None:
         oauth_service = self._oauth_service_factory.get(provider_name=command.provider)
         await oauth_service.validate_state(state=command.state)
-        token = await oauth_service.exchange_code(code=command.code)
+        token = await oauth_service.exchange_code(code=command.code, state=command.state)
         provider_user_data = await oauth_service.get_user_data(token=token)
 
         async with self._tm.begin(commit=True):
